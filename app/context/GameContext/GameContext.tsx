@@ -55,10 +55,9 @@ export const GameContextProvider = ({
       const tempGrid = [...cellsArray];
       console.log({ tempGrid });
       checkSurrounding({
-        listOfThingsAlreadyChecked,
         grid: tempGrid,
-        currentRowIndex: rowIndex,
-        currentColIndex: columnIndex,
+        clickedRowIndex: rowIndex,
+        clickedColIndex: columnIndex,
       });
       newCellsArrayValue = tempGrid;
     }
