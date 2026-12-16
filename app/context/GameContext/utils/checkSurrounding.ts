@@ -48,8 +48,18 @@ export const checkSurrounding = ({
       console.log(newCol >= leftBoundary);
       console.log(newCol <= rightBoundary);
 
+      // note for next time: we can opt to do this check instead of the current one, so we escaping 'early' instead of it being under an else statement
+      // if (
+      //   newRow < topBoundary ||
+      //   newRow > bottomBoundary ||
+      //   newCol < leftBoundary ||
+      //   newCol > rightBoundary
+      // ) {
+      //   continue;
+      // }
+
       if (
-        newRow >= topBoundary && // I reckon this needs to be > not >= // i think is okay because it is checking its boundary properly since its [-1,3] // ah ok!!
+        newRow >= topBoundary &&
         newRow <= bottomBoundary &&
         newCol >= leftBoundary &&
         newCol <= rightBoundary
@@ -76,7 +86,7 @@ export const checkSurrounding = ({
         }
       } else {
         console.log("outside boundary - ignore");
-        continue;
+        continue; // we needed this because if we don't skip the loop, it runs the guy below. lol
       }
 
       // push to listOfChecked if doesn't need to be check (non-0)

@@ -4,14 +4,14 @@ import { useGameContext } from "../context/GameContext/GameContext";
 import Cell from "./Cell";
 
 export const Grid = () => {
-  const { gridInfo, showCell, flagCell } = useGameContext(); // 'subscriber'
+  const { gridInfo, showCell, flagCell, gameState } = useGameContext(); // 'subscriber'
 
   const width = gridInfo[0].length;
   const height = gridInfo.length;
 
   return (
     <div
-      class={`grid grid-rows-[repeat(var(--grid-rows,${height}),minmax(0,1fr))] grid-cols-[repeat(var(--grid-cols,${width}),minmax(0,1fr))] gap-${height}`}
+      className={`grid grid-rows-${height} grid-cols-${width} gap-${height}`}
       style={{ "--grid-rows": height, "--grid-cols": width }}
     >
       {gridInfo.map((cellRow, rowIndex) =>
@@ -20,7 +20,7 @@ export const Grid = () => {
             key={`${cellColumn}-${columnIndex}`}
             cellType={cellColumn.cellType}
             isFlagged={cellColumn.isFlagged}
-            isShowing={cellColumn.isShowing}
+            isShowing={gameState === "active" ? cellColumn.isShowing : true}
             onClick={() => showCell(rowIndex, columnIndex)}
             onRightClick={() => flagCell(rowIndex, columnIndex)}
           />

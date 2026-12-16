@@ -9,18 +9,24 @@ import {
 } from "./utils/generateEmptyGrid";
 import { checkSurrounding } from "./utils/checkSurrounding";
 
+type GameState = "active" | "dead";
+
 // State: Things that are reused in the context
 interface IGameContext {
   gridInfo: CellProps[][];
+  gameState: GameState;
   showCell: (rowIndex: number, columnIndex: number) => void;
   flagCell: (rowIndex: number, columnIndex: number) => void;
+  resetGrid: () => void;
 }
 
 // Default values (if GameContextProvider is not provided, these values will be used)
 const defaultContextValue: IGameContext = {
   gridInfo: [],
+  gameState: "active",
   showCell: () => {},
   flagCell: () => {},
+  resetGrid: () => {},
 };
 export const GameContext = createContext<IGameContext>(defaultContextValue);
 
@@ -36,11 +42,17 @@ export const GameContextProvider = ({
   //   gridHeight,
   children,
 }: PropsWithChildren<GameContextProps>) => {
+  const [gameState, setGameState] = useState<GameState>("active");
+  const [cellsArray, setCellsArray] = useState(generateFreshGrid(6, 4, 2));
+
   // Create cellsArray that is dynamic
   // in the future, we will create cellsArray based on the gridWidth and gridHeight, part where we render bombs and stuff
   // whats cellsArray - info about the cell, knowing what type it is, it also has the state of isShowing (open or not)
 
   const onClick = (rowIndex: number, columnIndex: number) => {
+    if (gameState === "dead") {
+      return;
+    }
     let newCellsArrayValue = [...cellsArray];
     newCellsArrayValue[rowIndex][columnIndex].isShowing = true;
 
@@ -48,7 +60,6 @@ export const GameContextProvider = ({
 
     // Once we check a cell from the array, we remove it from the array
     const currentCell = newCellsArrayValue[rowIndex][columnIndex];
-    const listOfThingsAlreadyChecked: [number, number][] = [];
 
     // empty - so start looking around
     if (currentCell.cellType === 0) {
@@ -64,7 +75,10 @@ export const GameContextProvider = ({
 
     // TODO: scenario for when click on bomb - game ends and show everything
     if (currentCell.cellType === "bomb") {
-      // newCellsArrayValue = { ..., isShowing }
+      // Change game state
+      setGameState("dead");
+      // Set all cells to isShowing
+      // Prevent onClick
     }
 
     // Show them
@@ -80,33 +94,37 @@ export const GameContextProvider = ({
     setCellsArray(newCellsArrayValue);
   };
 
-  const generateFreshGrid = (
-    rows: number,
-    columns: number,
-    bombCount: number,
-  ) => {
-    return generateHints(
-      placeBombs(generateEmptyGrid(rows, columns), bombCount),
-    );
-  };
-
-  const [cellsArray, setCellsArray] = useState(generateFreshGrid(6, 4, 2));
   // console.log(cellsArray.map((cell) => cel));
   console.table(
     cellsArray.map((cell) => cell.map((innerCell) => innerCell.cellType)),
   );
 
+  const resetGrid = () => {
+    setCellsArray(generateFreshGrid(6, 4, 2));
+    setGameState("active");
+  };
+
   return (
     <GameContext.Provider
       value={{
+        gameState,
         gridInfo: cellsArray,
         showCell: onClick,
         flagCell: onRightClick,
+        resetGrid,
       }}
     >
       {children}
     </GameContext.Provider>
   );
+};
+
+const generateFreshGrid = (
+  rows: number,
+  columns: number,
+  bombCount: number,
+) => {
+  return generateHints(placeBombs(generateEmptyGrid(rows, columns), bombCount));
 };
 
 export const useGameContext = () => useContext(GameContext);
